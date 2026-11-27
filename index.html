@@ -40,22 +40,22 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 8px;
       cursor: pointer;
     }
 
     pre#bouquet {
       font-family: "Courier New", Courier, monospace;
-      font-size: clamp(4.2px, 0.82vw, 8.2px);
-      line-height: 0.92;
-      letter-spacing: 0.02em;
+      font-size: clamp(2.8px, 0.56vw, 5.6px);
+      line-height: 0.88;
+      letter-spacing: 0.01em;
       white-space: pre;
       text-align: center;
       z-index: 2;
     }
 
     .caption {
-      margin-top: 12px;
+      margin-top: 10px;
       text-align: center;
       z-index: 2;
       opacity: 0;
@@ -118,9 +118,8 @@
   </div>
 
   <script>
-    // Kanvas tersembunyi untuk melukis buket lily berwarna lalu mengubahnya menjadi ASCII padat
-    const COLS = 132;
-    const ROWS = 78;
+    const COLS = 190;
+    const ROWS = 115;
     const ramp = " .:-=+*#%@";
 
     const offCanvas = document.createElement("canvas");
@@ -131,157 +130,177 @@
     const bouquetEl = document.getElementById("bouquet");
     const wrapEl = document.getElementById("wrap");
 
-    // Partikel bintang / cahaya kecil di sekitar buket
-    const stars = Array.from({ length: 75 }, () => ({
+    const stars = Array.from({ length: 110 }, () => ({
       x: Math.random() * COLS,
       y: Math.random() * ROWS,
-      vy: 0.03 + Math.random() * 0.06,
+      vy: 0.04 + Math.random() * 0.08,
       phase: Math.random() * Math.PI * 2,
       ch: Math.random() > 0.45 ? "." : "*"
     }));
 
-    // Menggambar satu kelopak lily dengan gradasi & garis tulang kelopak
+    // Kelopak lily runcing khas bunga lili (bukan oval/kotak)
     function drawLilyPetal(cx, cy, angle, rx, ry, baseColor, highlightColor) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(angle);
 
-      const grad = ctx.createRadialGradient(0, -ry * 0.25, 1, 0, 0, Math.max(rx, ry));
-      grad.addColorStop(0, highlightColor);
-      grad.addColorStop(0.55, baseColor);
-      grad.addColorStop(1, "#1a0b12");
+      const grad = ctx.createLinearGradient(0, ry * 0.2, 0, -ry * 1.15);
+      grad.addColorStop(0, "#190910");
+      grad.addColorStop(0.35, baseColor);
+      grad.addColorStop(0.82, highlightColor);
+      grad.addColorStop(1, "#fff8fb");
 
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(0, ry * 0.35);
-      ctx.bezierCurveTo(-rx * 1.15, ry * 0.1, -rx * 0.95, -ry * 0.95, 0, -ry);
-      ctx.bezierCurveTo(rx * 0.95, -ry * 0.95, rx * 1.15, ry * 0.1, 0, ry * 0.35);
+      ctx.moveTo(0, ry * 0.25);
+      ctx.bezierCurveTo(-rx * 0.35, -ry * 0.05, -rx * 1.25, -ry * 0.55, 0, -ry * 1.22);
+      ctx.bezierCurveTo(rx * 1.25, -ry * 0.55, rx * 0.35, -ry * 0.05, 0, ry * 0.25);
       ctx.closePath();
       ctx.fill();
 
-      // Tulang kelopak halus khas bunga lily
+      // Garis serat tengah dan urat kelopak lily
       ctx.strokeStyle = highlightColor;
-      ctx.globalAlpha = 0.45;
-      ctx.lineWidth = 0.7;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
-      ctx.moveTo(0, ry * 0.2);
-      ctx.lineTo(0, -ry * 0.78);
-      ctx.moveTo(0, -ry * 0.15);
-      ctx.lineTo(-rx * 0.42, -ry * 0.55);
-      ctx.moveTo(0, -ry * 0.15);
-      ctx.lineTo(rx * 0.42, -ry * 0.55);
+      ctx.moveTo(0, ry * 0.15);
+      ctx.lineTo(0, -ry * 1.05);
+      ctx.moveTo(0, -ry * 0.25);
+      ctx.quadraticCurveTo(-rx * 0.45, -ry * 0.52, -rx * 0.65, -ry * 0.72);
+      ctx.moveTo(0, -ry * 0.25);
+      ctx.quadraticCurveTo(rx * 0.45, -ry * 0.52, rx * 0.65, -ry * 0.72);
       ctx.stroke();
 
       ctx.restore();
     }
 
-    // Menggambar satu kuntum bunga lily lengkap (6 kelopak + benang sari)
+    // Kuntum lily terbuka mekar dengan 6 kelopak & benang sari melengkung
     function drawLilyFlower(cx, cy, scale, palette, sway) {
       ctx.save();
       ctx.translate(cx + sway, cy);
       ctx.scale(scale, scale);
 
-      const angles = [-2.25, -1.15, 0, 1.15, 2.25, 3.14];
-      angles.forEach((ang, idx) => {
-        const isBack = idx === 5;
+      // Kelopak belakang (lebih gelap agar kedalaman bunga terasa)
+      const backAngles = [-2.55, 2.55, 3.14];
+      backAngles.forEach((ang) => {
         drawLilyPetal(
-          Math.sin(ang) * 4.2,
-          -Math.cos(ang) * 4.2,
+          Math.sin(ang) * 4.5,
+          -Math.cos(ang) * 4.5,
           ang,
-          isBack ? 5.2 : 6.4,
-          isBack ? 11.5 : 13.5,
-          isBack ? palette.dark : palette.main,
+          6.2,
+          16.5,
+          palette.dark,
+          palette.main
+        );
+      });
+
+      // Kelopak depan (lebih cerah dan mekar)
+      const frontAngles = [-1.95, -0.95, 0.95, 1.95, 0];
+      frontAngles.forEach((ang, i) => {
+        const isTop = i === 4;
+        drawLilyPetal(
+          Math.sin(ang) * 5.2,
+          -Math.cos(ang) * 5.2,
+          ang,
+          isTop ? 7.2 : 6.8,
+          isTop ? 19.5 : 18.0,
+          palette.main,
           palette.light
         );
       });
 
-      // Benang sari di tengah bunga
-      ctx.strokeStyle = "#ffd66b";
-      ctx.lineWidth = 0.8;
+      // Benang sari & kepala sari khas bunga lily
       for (let i = -2; i <= 2; i++) {
+        const tipX = i * 5.2 + Math.sin(i * 1.4) * 1.5;
+        const tipY = -12.5 - (2 - Math.abs(i)) * 1.8;
+
+        ctx.strokeStyle = "#ffe89e";
+        ctx.lineWidth = 1.0;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(i * 2.4, -5.5, i * 3.8, -8.5);
+        ctx.quadraticCurveTo(i * 3.2, -7.5, tipX, tipY);
         ctx.stroke();
 
-        ctx.fillStyle = "#ff9e2c";
+        ctx.save();
+        ctx.translate(tipX, tipY);
+        ctx.rotate(i * 0.45);
+        ctx.fillStyle = "#ff9924";
         ctx.beginPath();
-        ctx.arc(i * 3.8, -8.5, 1.1, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 2.3, 1.1, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       }
 
       ctx.restore();
     }
 
-    // Menggambar buket lily multi-warna + tangkai & dedaunan hijau
     function paintBouquetScene(t) {
-      ctx.fillStyle = "#040509";
+      ctx.fillStyle = "#030407";
       ctx.fillRect(0, 0, COLS, ROWS);
 
       const wind = Math.sin(t * 1.35);
-      const midWind = Math.sin(t * 1.35 - 0.4);
+      const midWind = Math.sin(t * 1.35 - 0.45);
 
-      // Tangkai & daun hijau di bagian bawah-tengah
+      // Tangkai hijau di bagian bawah buket
       const stems = [
-        { x0: 66, y0: 44, x1: 58, y1: 69 },
-        { x0: 66, y0: 44, x1: 66, y1: 71 },
-        { x0: 66, y0: 44, x1: 74, y1: 69 },
-        { x0: 46, y0: 36, x1: 56, y1: 66 },
-        { x0: 86, y0: 36, x1: 76, y1: 66 }
+        { x0: 95, y0: 66, x1: 82, y1: 104 },
+        { x0: 95, y0: 66, x1: 95, y1: 107 },
+        { x0: 95, y0: 66, x1: 108, y1: 104 },
+        { x0: 68, y0: 54, x1: 80, y1: 101 },
+        { x0: 122, y0: 54, x1: 110, y1: 101 }
       ];
 
       stems.forEach((s, i) => {
-        ctx.strokeStyle = i % 2 === 0 ? "#4fa858" : "#78d168";
-        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = i % 2 === 0 ? "#3f9648" : "#6ec75c";
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.moveTo(s.x0 + wind * 1.4, s.y0);
-        ctx.quadraticCurveTo((s.x0 + s.x1) * 0.5 + midWind * 1.8, (s.y0 + s.y1) * 0.5, s.x1, s.y1);
+        ctx.moveTo(s.x0 + wind * 1.8, s.y0);
+        ctx.quadraticCurveTo((s.x0 + s.x1) * 0.5 + midWind * 2.2, (s.y0 + s.y1) * 0.5, s.x1, s.y1);
         ctx.stroke();
       });
 
-      // Daun-daun rimbun di sekitar bawah buket
+      // Daun-daun panjang runcing di bawah buket
       const leaves = [
-        [44, 56, -0.85, 4.5, 11],
-        [52, 60, -0.55, 5.0, 12],
-        [60, 62, -0.25, 4.5, 11],
-        [72, 62, 0.25, 4.5, 11],
-        [80, 60, 0.55, 5.0, 12],
-        [88, 56, 0.85, 4.5, 11],
-        [49, 48, -1.05, 4.0, 9.5],
-        [83, 48, 1.05, 4.0, 9.5]
+        [64, 84, -0.95, 5.2, 16],
+        [76, 89, -0.62, 5.8, 17],
+        [88, 92, -0.28, 5.2, 16],
+        [102, 92, 0.28, 5.2, 16],
+        [114, 89, 0.62, 5.8, 17],
+        [126, 84, 0.95, 5.2, 16],
+        [72, 72, -1.15, 4.6, 14],
+        [118, 72, 1.15, 4.6, 14]
       ];
 
       leaves.forEach(([lx, ly, ang, rx, ry], idx) => {
         drawLilyPetal(
-          lx + midWind * 1.2,
+          lx + midWind * 1.5,
           ly,
           ang + midWind * 0.08,
           rx,
           ry,
-          idx % 2 === 0 ? "#2e7d3b" : "#4ea854",
+          idx % 2 === 0 ? "#24692f" : "#449c49",
           "#9be887"
         );
       });
 
       const palettes = {
-        red:    { main: "#d92b3a", dark: "#7a111d", light: "#ff9aa2" },
-        pink:   { main: "#e0569c", dark: "#7d2252", light: "#ffc2e2" },
-        cream:  { main: "#e8dec8", dark: "#8c7f68", light: "#ffffff" },
-        gold:   { main: "#e8b438", dark: "#875c10", light: "#fff0a6" },
-        plum:   { main: "#9c3d7a", dark: "#4f183c", light: "#f29fd4" }
+        red:   { main: "#d62839", dark: "#6e0d18", light: "#ff9aa2" },
+        pink:  { main: "#df4c96", dark: "#731b49", light: "#ffc4e3" },
+        cream: { main: "#e6dcc5", dark: "#827760", light: "#ffffff" },
+        gold:  { main: "#e3ad2b", dark: "#7d540c", light: "#fff0a6" },
+        plum:  { main: "#963675", dark: "#471336", light: "#f29fd4" }
       };
 
-      // Susunan kuntum bunga lily seperti buket padat
       const flowers = [
-        { x: 47, y: 21, s: 0.86, p: palettes.gold,  w: wind * 1.8 },
-        { x: 85, y: 21, s: 0.86, p: palettes.cream, w: wind * 1.8 },
-        { x: 66, y: 24, s: 1.05, p: palettes.red,   w: wind * 2.1 },
-        { x: 38, y: 34, s: 0.84, p: palettes.gold,  w: midWind * 1.5 },
-        { x: 94, y: 34, s: 0.84, p: palettes.plum,  w: midWind * 1.5 },
-        { x: 54, y: 40, s: 1.02, p: palettes.pink,  w: midWind * 1.6 },
-        { x: 78, y: 41, s: 1.06, p: palettes.cream, w: midWind * 1.6 },
-        { x: 43, y: 49, s: 0.82, p: palettes.gold,  w: midWind * 1.1 },
-        { x: 88, y: 49, s: 0.78, p: palettes.red,   w: midWind * 1.1 }
+        { x: 68,  y: 31, s: 0.88, p: palettes.gold,  w: wind * 2.2 },
+        { x: 122, y: 31, s: 0.88, p: palettes.cream, w: wind * 2.2 },
+        { x: 95,  y: 35, s: 1.08, p: palettes.red,   w: wind * 2.6 },
+        { x: 54,  y: 50, s: 0.86, p: palettes.gold,  w: midWind * 1.8 },
+        { x: 136, y: 50, s: 0.86, p: palettes.plum,  w: midWind * 1.8 },
+        { x: 78,  y: 59, s: 1.04, p: palettes.pink,  w: midWind * 2.0 },
+        { x: 112, y: 60, s: 1.08, p: palettes.cream, w: midWind * 2.0 },
+        { x: 62,  y: 73, s: 0.84, p: palettes.gold,  w: midWind * 1.4 },
+        { x: 127, y: 73, s: 0.80, p: palettes.red,   w: midWind * 1.4 }
       ];
 
       flowers.forEach((f) => {
@@ -296,7 +315,6 @@
       const img = ctx.getImageData(0, 0, COLS, ROWS).data;
       const lines = [];
 
-      // Update partikel bintang kecil di sekitar buket
       const starMap = new Map();
       for (const st of stars) {
         st.y -= st.vy;
@@ -321,7 +339,7 @@
           const b = img[idx + 2];
           const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
-          if (lum > 0.06) {
+          if (lum > 0.05) {
             const charIdx = Math.min(ramp.length - 1, Math.floor(lum * (ramp.length - 1) + 0.35));
             const ch = ramp[Math.max(1, charIdx)];
             rowHtml += `<span style="color:rgb(${r},${g},${b})">${ch}</span>`;
@@ -341,7 +359,6 @@
       requestAnimationFrame(render);
     }
 
-    // Efek percikan bintang saat layar diklik / disentuh
     const sparkGlyphs = ["✦", "✧", "*", "+", "."];
     wrapEl.addEventListener("pointerdown", (e) => {
       for (let i = 0; i < 9; i++) {
