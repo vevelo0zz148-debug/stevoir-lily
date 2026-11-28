@@ -6,10 +6,10 @@
   <title>ASCII Lily Bouquet — Stevoir Ellington</title>
   <style>
     :root {
-      --bg: #030407;
-      --ink: #f7f2f6;
-      --gold: #ffe699;
-      --muted: #9ca6c2;
+      --bg: #020305;
+      --ink: #ffffff;
+      --gold: #ffe98a;
+      --muted: #b0bad6;
     }
 
     * {
@@ -46,16 +46,18 @@
 
     pre#bouquet {
       font-family: "Courier New", Courier, monospace;
-      font-size: clamp(2.8px, 0.56vw, 5.6px);
-      line-height: 0.88;
-      letter-spacing: 0.01em;
+      font-weight: 700;
+      font-size: clamp(3.3px, 0.64vw, 6.4px);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
       white-space: pre;
       text-align: center;
+      text-shadow: 0 0 6px rgba(255, 210, 230, 0.28);
       z-index: 2;
     }
 
     .caption {
-      margin-top: 10px;
+      margin-top: 12px;
       text-align: center;
       z-index: 2;
       opacity: 0;
@@ -75,16 +77,17 @@
       font-size: clamp(16px, 2.4vw, 24px);
       letter-spacing: 0.14em;
       color: var(--ink);
-      text-shadow: 0 0 18px rgba(255, 224, 160, 0.28);
+      text-shadow: 0 0 18px rgba(255, 230, 153, 0.45);
     }
 
     .spark {
       position: fixed;
       pointer-events: none;
       font-family: "Courier New", Courier, monospace;
-      font-size: 13px;
+      font-weight: 700;
+      font-size: 14px;
       color: var(--gold);
-      text-shadow: 0 0 8px rgba(255, 230, 153, 0.85);
+      text-shadow: 0 0 10px rgba(255, 233, 138, 0.95);
       z-index: 4;
       animation: sparkOut 0.9s ease-out forwards;
     }
@@ -103,7 +106,7 @@
       }
       100% {
         opacity: 0;
-        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25);
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3);
       }
     }
   </style>
@@ -118,9 +121,10 @@
   </div>
 
   <script>
-    const COLS = 190;
-    const ROWS = 115;
-    const ramp = " .:-=+*#%@";
+    const COLS = 164;
+    const ROWS = 100;
+    // Karakter lebih padat agar warna menyala kuat di atas latar hitam
+    const ramp = " .:+*#%@@";
 
     const offCanvas = document.createElement("canvas");
     offCanvas.width = COLS;
@@ -130,25 +134,23 @@
     const bouquetEl = document.getElementById("bouquet");
     const wrapEl = document.getElementById("wrap");
 
-    const stars = Array.from({ length: 110 }, () => ({
+    const stars = Array.from({ length: 105 }, () => ({
       x: Math.random() * COLS,
       y: Math.random() * ROWS,
-      vy: 0.04 + Math.random() * 0.08,
+      vy: 0.035 + Math.random() * 0.075,
       phase: Math.random() * Math.PI * 2,
-      ch: Math.random() > 0.45 ? "." : "*"
+      ch: Math.random() > 0.4 ? "✦" : "*"
     }));
 
-    // Kelopak lily runcing khas bunga lili (bukan oval/kotak)
     function drawLilyPetal(cx, cy, angle, rx, ry, baseColor, highlightColor) {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(angle);
 
-      const grad = ctx.createLinearGradient(0, ry * 0.2, 0, -ry * 1.15);
-      grad.addColorStop(0, "#190910");
-      grad.addColorStop(0.35, baseColor);
-      grad.addColorStop(0.82, highlightColor);
-      grad.addColorStop(1, "#fff8fb");
+      const grad = ctx.createLinearGradient(0, ry * 0.25, 0, -ry * 1.2);
+      grad.addColorStop(0, baseColor);
+      grad.addColorStop(0.55, highlightColor);
+      grad.addColorStop(1, "#ffffff");
 
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -158,75 +160,71 @@
       ctx.closePath();
       ctx.fill();
 
-      // Garis serat tengah dan urat kelopak lily
-      ctx.strokeStyle = highlightColor;
+      // Garis tepi terang supaya antar-kelopak tegas terpisah
+      ctx.strokeStyle = "#ffffff";
       ctx.globalAlpha = 0.55;
       ctx.lineWidth = 0.85;
+      ctx.stroke();
+
+      // Tulang tengah kelopak
       ctx.beginPath();
       ctx.moveTo(0, ry * 0.15);
       ctx.lineTo(0, -ry * 1.05);
-      ctx.moveTo(0, -ry * 0.25);
-      ctx.quadraticCurveTo(-rx * 0.45, -ry * 0.52, -rx * 0.65, -ry * 0.72);
-      ctx.moveTo(0, -ry * 0.25);
-      ctx.quadraticCurveTo(rx * 0.45, -ry * 0.52, rx * 0.65, -ry * 0.72);
       ctx.stroke();
 
       ctx.restore();
     }
 
-    // Kuntum lily terbuka mekar dengan 6 kelopak & benang sari melengkung
     function drawLilyFlower(cx, cy, scale, palette, sway) {
       ctx.save();
       ctx.translate(cx + sway, cy);
       ctx.scale(scale, scale);
 
-      // Kelopak belakang (lebih gelap agar kedalaman bunga terasa)
       const backAngles = [-2.55, 2.55, 3.14];
       backAngles.forEach((ang) => {
         drawLilyPetal(
-          Math.sin(ang) * 4.5,
-          -Math.cos(ang) * 4.5,
+          Math.sin(ang) * 4.0,
+          -Math.cos(ang) * 4.0,
           ang,
-          6.2,
-          16.5,
+          5.6,
+          14.8,
           palette.dark,
           palette.main
         );
       });
 
-      // Kelopak depan (lebih cerah dan mekar)
       const frontAngles = [-1.95, -0.95, 0.95, 1.95, 0];
       frontAngles.forEach((ang, i) => {
         const isTop = i === 4;
         drawLilyPetal(
-          Math.sin(ang) * 5.2,
-          -Math.cos(ang) * 5.2,
+          Math.sin(ang) * 4.6,
+          -Math.cos(ang) * 4.6,
           ang,
-          isTop ? 7.2 : 6.8,
-          isTop ? 19.5 : 18.0,
+          isTop ? 6.5 : 6.1,
+          isTop ? 17.5 : 16.0,
           palette.main,
           palette.light
         );
       });
 
-      // Benang sari & kepala sari khas bunga lily
+      // Benang sari & kepala sari menyala
       for (let i = -2; i <= 2; i++) {
-        const tipX = i * 5.2 + Math.sin(i * 1.4) * 1.5;
-        const tipY = -12.5 - (2 - Math.abs(i)) * 1.8;
+        const tipX = i * 4.6 + Math.sin(i * 1.4) * 1.3;
+        const tipY = -11.0 - (2 - Math.abs(i)) * 1.5;
 
-        ctx.strokeStyle = "#ffe89e";
-        ctx.lineWidth = 1.0;
+        ctx.strokeStyle = "#fff3a8";
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(i * 3.2, -7.5, tipX, tipY);
+        ctx.quadraticCurveTo(i * 2.8, -6.5, tipX, tipY);
         ctx.stroke();
 
         ctx.save();
         ctx.translate(tipX, tipY);
         ctx.rotate(i * 0.45);
-        ctx.fillStyle = "#ff9924";
+        ctx.fillStyle = "#ffb833";
         ctx.beginPath();
-        ctx.ellipse(0, 0, 2.3, 1.1, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 2.2, 1.1, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -235,77 +233,85 @@
     }
 
     function paintBouquetScene(t) {
-      ctx.fillStyle = "#030407";
+      ctx.fillStyle = "#020305";
       ctx.fillRect(0, 0, COLS, ROWS);
 
       const wind = Math.sin(t * 1.35);
       const midWind = Math.sin(t * 1.35 - 0.45);
 
-      // Tangkai hijau di bagian bawah buket
       const stems = [
-        { x0: 95, y0: 66, x1: 82, y1: 104 },
-        { x0: 95, y0: 66, x1: 95, y1: 107 },
-        { x0: 95, y0: 66, x1: 108, y1: 104 },
-        { x0: 68, y0: 54, x1: 80, y1: 101 },
-        { x0: 122, y0: 54, x1: 110, y1: 101 }
+        { x0: 82, y0: 58, x1: 71, y1: 91 },
+        { x0: 82, y0: 58, x1: 82, y1: 94 },
+        { x0: 82, y0: 58, x1: 93, y1: 91 },
+        { x0: 58, y0: 47, x1: 69, y1: 88 },
+        { x0: 106, y0: 47, x1: 95, y1: 88 }
       ];
 
       stems.forEach((s, i) => {
-        ctx.strokeStyle = i % 2 === 0 ? "#3f9648" : "#6ec75c";
+        ctx.strokeStyle = i % 2 === 0 ? "#4fd95b" : "#8cff75";
         ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.moveTo(s.x0 + wind * 1.8, s.y0);
-        ctx.quadraticCurveTo((s.x0 + s.x1) * 0.5 + midWind * 2.2, (s.y0 + s.y1) * 0.5, s.x1, s.y1);
+        ctx.moveTo(s.x0 + wind * 1.6, s.y0);
+        ctx.quadraticCurveTo((s.x0 + s.x1) * 0.5 + midWind * 2.0, (s.y0 + s.y1) * 0.5, s.x1, s.y1);
         ctx.stroke();
       });
 
-      // Daun-daun panjang runcing di bawah buket
       const leaves = [
-        [64, 84, -0.95, 5.2, 16],
-        [76, 89, -0.62, 5.8, 17],
-        [88, 92, -0.28, 5.2, 16],
-        [102, 92, 0.28, 5.2, 16],
-        [114, 89, 0.62, 5.8, 17],
-        [126, 84, 0.95, 5.2, 16],
-        [72, 72, -1.15, 4.6, 14],
-        [118, 72, 1.15, 4.6, 14]
+        [55, 73, -0.95, 4.6, 14],
+        [65, 78, -0.62, 5.2, 15],
+        [76, 80, -0.28, 4.6, 14],
+        [88, 80, 0.28, 4.6, 14],
+        [99, 78, 0.62, 5.2, 15],
+        [109, 73, 0.95, 4.6, 14],
+        [62, 62, -1.15, 4.2, 12],
+        [102, 62, 1.15, 4.2, 12]
       ];
 
       leaves.forEach(([lx, ly, ang, rx, ry], idx) => {
         drawLilyPetal(
-          lx + midWind * 1.5,
+          lx + midWind * 1.3,
           ly,
           ang + midWind * 0.08,
           rx,
           ry,
-          idx % 2 === 0 ? "#24692f" : "#449c49",
-          "#9be887"
+          idx % 2 === 0 ? "#38b847" : "#66e86b",
+          "#c7ffb8"
         );
       });
 
+      // Palet warna neon/vibrant agar tampil kuat di ASCII
       const palettes = {
-        red:   { main: "#d62839", dark: "#6e0d18", light: "#ff9aa2" },
-        pink:  { main: "#df4c96", dark: "#731b49", light: "#ffc4e3" },
-        cream: { main: "#e6dcc5", dark: "#827760", light: "#ffffff" },
-        gold:  { main: "#e3ad2b", dark: "#7d540c", light: "#fff0a6" },
-        plum:  { main: "#963675", dark: "#471336", light: "#f29fd4" }
+        red:   { main: "#ff334b", dark: "#b8142a", light: "#ffb8c2" },
+        pink:  { main: "#ff5cb3", dark: "#b82575", light: "#ffd6ed" },
+        cream: { main: "#fff4d9", dark: "#bfb293", light: "#ffffff" },
+        gold:  { main: "#ffc836", dark: "#b8820d", light: "#fff5b8" },
+        plum:  { main: "#d952b8", dark: "#8c2273", light: "#ffc7f2" }
       };
 
       const flowers = [
-        { x: 68,  y: 31, s: 0.88, p: palettes.gold,  w: wind * 2.2 },
-        { x: 122, y: 31, s: 0.88, p: palettes.cream, w: wind * 2.2 },
-        { x: 95,  y: 35, s: 1.08, p: palettes.red,   w: wind * 2.6 },
-        { x: 54,  y: 50, s: 0.86, p: palettes.gold,  w: midWind * 1.8 },
-        { x: 136, y: 50, s: 0.86, p: palettes.plum,  w: midWind * 1.8 },
-        { x: 78,  y: 59, s: 1.04, p: palettes.pink,  w: midWind * 2.0 },
-        { x: 112, y: 60, s: 1.08, p: palettes.cream, w: midWind * 2.0 },
-        { x: 62,  y: 73, s: 0.84, p: palettes.gold,  w: midWind * 1.4 },
-        { x: 127, y: 73, s: 0.80, p: palettes.red,   w: midWind * 1.4 }
+        { x: 58,  y: 27, s: 0.88, p: palettes.gold,  w: wind * 1.9 },
+        { x: 106, y: 27, s: 0.88, p: palettes.cream, w: wind * 1.9 },
+        { x: 82,  y: 30, s: 1.08, p: palettes.red,   w: wind * 2.2 },
+        { x: 46,  y: 44, s: 0.86, p: palettes.gold,  w: midWind * 1.6 },
+        { x: 118, y: 44, s: 0.86, p: palettes.plum,  w: midWind * 1.6 },
+        { x: 67,  y: 51, s: 1.04, p: palettes.pink,  w: midWind * 1.8 },
+        { x: 97,  y: 52, s: 1.08, p: palettes.cream, w: midWind * 1.8 },
+        { x: 53,  y: 64, s: 0.84, p: palettes.gold,  w: midWind * 1.2 },
+        { x: 110, y: 64, s: 0.80, p: palettes.red,   w: midWind * 1.2 }
       ];
 
       flowers.forEach((f) => {
         drawLilyFlower(f.x, f.y, f.s, f.p, f.w);
       });
+    }
+
+    function boostColor(r, g, b) {
+      // Tingkatkan kecerahan & kontras RGB agar warna ASCII menyala kuat
+      const factor = 1.38;
+      const nr = Math.min(255, Math.round(r * factor + 18));
+      const ng = Math.min(255, Math.round(g * factor + 18));
+      const nb = Math.min(255, Math.round(b * factor + 18));
+      return `rgb(${nr},${ng},${nb})`;
     }
 
     function render(now) {
@@ -323,10 +329,10 @@
           st.x = Math.random() * COLS;
         }
         const blink = Math.sin(t * 2.8 + st.phase);
-        if (blink > 0.25) {
+        if (blink > 0.2) {
           const sx = Math.floor(st.x);
           const sy = Math.floor(st.y);
-          starMap.set(`${sx},${sy}`, { ch: st.ch, alpha: Math.min(1, (blink - 0.25) * 1.4) });
+          starMap.set(`${sx},${sy}`, { ch: st.ch, alpha: Math.min(1, (blink - 0.2) * 1.5) });
         }
       }
 
@@ -339,14 +345,14 @@
           const b = img[idx + 2];
           const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
 
-          if (lum > 0.05) {
-            const charIdx = Math.min(ramp.length - 1, Math.floor(lum * (ramp.length - 1) + 0.35));
-            const ch = ramp[Math.max(1, charIdx)];
-            rowHtml += `<span style="color:rgb(${r},${g},${b})">${ch}</span>`;
+          if (lum > 0.04) {
+            const charIdx = Math.min(ramp.length - 1, Math.floor(lum * (ramp.length - 1) + 0.55));
+            const ch = ramp[Math.max(2, charIdx)];
+            rowHtml += `<span style="color:${boostColor(r, g, b)}">${ch}</span>`;
           } else {
             const star = starMap.get(`${x},${y}`);
             if (star) {
-              rowHtml += `<span style="color:rgba(240,244,255,${star.alpha.toFixed(2)})">${star.ch}</span>`;
+              rowHtml += `<span style="color:rgba(255,246,214,${star.alpha.toFixed(2)})">${star.ch}</span>`;
             } else {
               rowHtml += " ";
             }
